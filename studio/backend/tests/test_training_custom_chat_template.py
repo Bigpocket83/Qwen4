@@ -36,8 +36,7 @@ class _Tokenizer:
         if self.chat_template == CUSTOM_TEMPLATE:
             return (
                 "".join(
-                    "<" + message["role"] + ">" + message["content"]
-                    for message in conversation
+                    "<" + message["role"] + ">" + message["content"] for message in conversation
                 )
                 + self.eos_token
             )
