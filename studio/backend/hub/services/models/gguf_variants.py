@@ -71,8 +71,11 @@ from hub.utils.paths import (
 
 # Loader's normalizer, not the hub's: they disagree on WSL, and only it names what the load opens.
 from utils.paths import normalize_path as _loader_normalize_path
+from utils.paths import is_unfinished_hf_local_dir
 from utils.utils import hf_env_offline
 from hub.services.models.common import (
+    _STRATA_PLE_FILENAMES,
+    _has_strata_ple_header,
     _is_imatrix_filename,
     _is_mmproj_filename,
     _is_mtp_drafter_path,
@@ -316,8 +319,10 @@ def _variant_requirement_may_be_forgotten() -> bool:
         return _VARIANT_REQUIREMENT_FORGOTTEN
 
 
-def _build_gguf_variant_requirements(siblings: list) -> dict[str, _GgufVariantRequirement]:
-    return build_gguf_variant_plans(siblings) or precision_folder_plans(siblings)
+def _build_gguf_variant_requirements(
+    siblings: list, repo_id: Optional[str] = None
+) -> dict[str, _GgufVariantRequirement]:
+    return build_gguf_variant_plans(siblings, repo_id) or precision_folder_plans(siblings)
 
 
 def gguf_variant_requirements(
@@ -365,7 +370,7 @@ def _fetch_gguf_variant_requirements(
             _variant_requirement_neg_cache_set(repo_key)
             return {}
         siblings = list(info.siblings)
-    requirements = _build_gguf_variant_requirements(siblings)
+    requirements = _build_gguf_variant_requirements(siblings, repo_id)
     if requirements:
         _variant_requirement_cache_set_many(repo_id, hf_token, requirements)
     _variant_requirement_neg_cache_clear(repo_key)
@@ -417,7 +422,7 @@ def _hf_update_requirements(repo_id: str) -> Optional[dict[str, _GgufVariantRequ
             files_metadata = True,
             timeout = _HF_UPDATE_TIMEOUT_SECONDS,
         )
-        found: Optional[dict] = _build_gguf_variant_requirements(list(info.siblings)) or {}
+        found: Optional[dict] = _build_gguf_variant_requirements(list(info.siblings), repo_id) or {}
     except OfflineModeIsEnabled:
         return {}
     except Exception as e:
@@ -2342,7 +2347,10 @@ async def get_gguf_variants_answer(
         local_target = None
         try:
             probe = Path(local_id).expanduser()
-            if is_local_path(repo_id) or probe.exists():
+            # The loader's rule: a cancelled `hf download --local-dir <repo id>` folder is not the model.
+            if is_local_path(repo_id) or (
+                probe.exists() and not is_unfinished_hf_local_dir(repo_id)
+            ):
                 local_target = probe
         except OSError:
             local_target = None
@@ -2893,28 +2901,6 @@ async def get_gguf_variants_answer(
                         ),
                     )
 
-        # Complete main, unstarted companion: no partial signal; stay visible unless readiness says loadable.
-        for variant in partial_scan_variants:
-            if variant.quant in partial_quants:
-                continue
-            requirement = requirements_by_quant.get(variant.quant.lower())
-            if requirement is None or _is_fully_downloaded(variant):
-                continue
-            if not (
-                _filenames_cached(requirement.main_filenames, requirement.main_size_bytes)
-                or _quant_and_companions_ready(variant.quant.lower(), variant.size_bytes, ())
-            ):
-                continue
-            partial_quants.add(variant.quant)
-            partial_quant_transports.setdefault(
-                variant.quant,
-                _partial_transport_for_variant(
-                    repo_id,
-                    variant.quant,
-                    repo_cache_dir,
-                ),
-            )
-
         local_blobs_by_quant = (
             _local_main_gguf_blobs_by_quant(repo_id, repo_cache_dir, hf_token)
             if cache_reads_authorized
@@ -2976,10 +2962,8 @@ async def get_gguf_variants_answer(
                 return False
             from hub.utils.gguf_sources import cached_gguf_manifest_complete
 
-            companions = _non_mmproj_companions(requirement)
+            # Not today's drafters: the manifest check below holds the ones this revision had.
             for snap, (files, _) in zip(cached_snapshot_paths, cached_snapshots):
-                if not _snapshot_has_companions(files, companions):
-                    continue
                 if requirement.mmproj_filenames and not _any_mmproj_cached(
                     requirement.mmproj_filenames
                 ):
@@ -3000,9 +2984,16 @@ async def get_gguf_variants_answer(
                         ):
                             break
                         if cached.is_symlink():
+                            # Hub >= 1.32 links this repo's blob on to the shared <cache>/blobs/<xx>/<hash>.
+                            repo_blob = Path(os.path.normpath(cached.parent / os.readlink(cached)))
+                            shared = blob.parent.parent == blobs_dir.parent.parent / "blobs" and (
+                                blob.parent.name == blob.name[:2]
+                            )
                             if (
-                                blob.parent != blobs_dir
+                                repo_blob.parent.resolve() != blobs_dir
+                                or re.fullmatch(r"[0-9a-f]{64}", repo_blob.name) is None
                                 or re.fullmatch(r"[0-9a-f]{64}", blob.name) is None
+                                or (blob.parent != blobs_dir and not shared)
                             ):
                                 break
                         else:
@@ -3034,6 +3025,37 @@ async def get_gguf_variants_answer(
                 except (OSError, RuntimeError, ValueError):
                     continue
             return False
+
+        # Complete main, unstarted companion: no partial signal; stay visible unless readiness says loadable.
+        for variant in partial_scan_variants:
+            if variant.quant in partial_quants:
+                continue
+            requirement = requirements_by_quant.get(variant.quant.lower())
+            if requirement is None or _is_fully_downloaded(variant):
+                continue
+            # A finished copy of a revision whose files changed upstream is out of date, not partial.
+            if _variant_update_available_from_requirement(
+                local_blobs_by_quant.get(variant.quant.lower(), {}),
+                requirement,
+                variant.quant,
+                alternates,
+                missing_is_update = False,
+            ) and _has_previous_download(variant.quant, requirement):
+                continue
+            if not (
+                _filenames_cached(requirement.main_filenames, requirement.main_size_bytes)
+                or _quant_and_companions_ready(variant.quant.lower(), variant.size_bytes, ())
+            ):
+                continue
+            partial_quants.add(variant.quant)
+            partial_quant_transports.setdefault(
+                variant.quant,
+                _partial_transport_for_variant(
+                    repo_id,
+                    variant.quant,
+                    repo_cache_dir,
+                ),
+            )
 
         hf_update_requirements = (
             _hf_update_requirements(repo_id)
@@ -3135,9 +3157,24 @@ async def get_gguf_variants_answer(
             response = _with_remembered_engram(
                 repo_id, response, pinned_snapshot_for_request(repo_id, local_path)
             )
-        return VariantsAnswer(
+        answer = VariantsAnswer(
             response, answered_from[0], cache_authorized[0], variant_context_sources
         )
+        for variant in response.variants:
+            if Path(variant.filename).name.lower() not in _STRATA_PLE_FILENAMES:
+                continue
+            if not download_manifest.expected_path_is_safe(variant.filename):
+                continue
+            if variant.downloaded and answer.cache_authorized:
+                path = _local_variant_gguf(answer, repo_id, variant, local_path)
+                variant.is_strata_ple = bool(path and _has_strata_ple_header(Path(path)))
+            elif not variant.downloaded:
+                # Before download only the publisher's own root-level table names are known.
+                variant.is_strata_ple = (
+                    repo_id.lower() == "strata-engine/qwen4-35b-a3b-strata"
+                    and variant.filename.lower() in _STRATA_PLE_FILENAMES
+                )
+        return answer
 
     def _compute_response() -> GgufVariantsResponse:
         skip = is_local_path(repo_id) or not _is_valid_repo_id(repo_id)

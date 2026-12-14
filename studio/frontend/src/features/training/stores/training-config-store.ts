@@ -1793,6 +1793,12 @@ export const useTrainingConfigStore = create<TrainingConfigStore>()(
                   fullFinetuningPrecision: "default",
                 },
           ),
+        setQatDistill: (qatDistill) =>
+          setUserEdit({
+            qatDistill: Number.isFinite(qatDistill)
+              ? Math.min(1, Math.max(0, qatDistill))
+              : 0,
+          }),
         setFullFinetuningPrecision: (fullFinetuningPrecision) =>
           setUserEdit(
             fullFinetuningPrecision === "default"
@@ -1811,6 +1817,8 @@ export const useTrainingConfigStore = create<TrainingConfigStore>()(
               [String(gpuIndex)]: value,
             },
           })),
+        setOffloadExpertLoraLowerRank: (offloadExpertLoraLowerRank) =>
+          setUserEdit({ offloadExpertLoraLowerRank }),
         setPrefetchDepth: (prefetchDepth) => setUserEdit({ prefetchDepth }),
         setRandomSeed: (randomSeed) => setUserEdit({ randomSeed }),
         setEnableWandb: (enableWandb) => setUserEdit({ enableWandb }),

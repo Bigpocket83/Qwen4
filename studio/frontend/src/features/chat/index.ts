@@ -3,7 +3,25 @@
 
 export type { RenderContextUsage } from "./components/context-usage-bar";
 export { validateChatSearch, type ChatSearch } from "./chat-search";
-export { listMcpServers, type McpServerConfig } from "./api/mcp-servers-api";
+export {
+  BACKGROUND_TAIL_LINES,
+  backgroundHandoffOutput,
+  backgroundLookupSummary,
+  backgroundTaskLabel,
+  backgroundTaskSummary,
+  formatTaskDuration,
+  formatTaskDurationLong,
+  stopBackgroundTask,
+  useBackgroundTask,
+  type BackgroundTask,
+  type BackgroundTaskLookup,
+} from "./background-tasks";
+export {
+  decodeMcpStdioCommand,
+  listMcpServers,
+  type McpServerConfig,
+} from "./api/mcp-servers-api";
+export { argumentsAreBlank, looksLikeCommandLine } from "./mcp-server-form";
 export {
   loadChatPage,
   loadedChatPage,
@@ -131,6 +149,7 @@ export {
 } from "./permission-mode-select";
 export { SANDBOX_DOCS_URL, sandboxSwitchState } from "./sandbox-level";
 export { pickSandboxLevel } from "./sandbox-pick";
+export { ToolCallsPausedNotice } from "./tool-calls-paused-notice";
 export { SandboxSetupDialog } from "./sandbox-setup-dialog";
 export {
   type SandboxSetupAction,
@@ -365,10 +384,15 @@ export {
 } from "./utils/queued-chat-run-settings";
 export {
   PLUS_MENU_ORDER,
+  isPlusMenuHeading,
   normalizePlusMenuOrder,
-  keepSavedSlot,
+  plusHeadingLabel,
+  plusMenuGroups,
+  reorderPlusSection,
   splitPlusMenuItems,
   usePlusMenuPrefsStore,
+  type PlusMenuEntry,
+  type PlusMenuHeadingId,
   type PlusMenuItemId,
 } from "./stores/plus-menu-prefs-store";
 export {
@@ -502,7 +526,7 @@ export {
   pastedTextPreview,
   shouldAttachPastedText,
 } from "./utils/pasted-text";
-export { insertAtCaret, richPasteMarkdown } from "./utils/rich-paste";
+export { insertAtCaret, pasteAsMarkdown, richPasteMarkdown } from "./utils/rich-paste";
 export { useBookmarkedTurnsStore } from "./stores/bookmarked-turns-store";
 export {
   type DocumentAnnotation,
