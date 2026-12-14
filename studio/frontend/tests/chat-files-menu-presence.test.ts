@@ -124,6 +124,7 @@ test("new inventories only build file groups and rows while the popover content 
       },
       "@/features/browser": {},
       "@/components/assistant-ui/link-context-menu": {},
+      "@/components/assistant-ui/sandbox-file-load": {},
       "./chat-header-menu": {},
     },
   );
@@ -185,7 +186,8 @@ test("a clicked file opens in the browser panel, as a page or as a file", async 
           }),
         ),
     },
-    "@/components/assistant-ui/link-context-menu": {
+    "@/components/assistant-ui/link-context-menu": {},
+    "@/components/assistant-ui/sandbox-file-load": {
       loadSandboxFile: async () =>
         new Blob(["<p>hi</p>"], { type: "text/html" }),
     },

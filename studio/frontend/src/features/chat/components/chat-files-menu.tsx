@@ -22,7 +22,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { ListScrollbar } from "@/components/assistant-ui/composer-model-picker/list-scrollbar";
-import { loadSandboxFile } from "@/components/assistant-ui/link-context-menu";
+import { loadSandboxFile } from "@/components/assistant-ui/sandbox-file-load";
 import { useSandboxImage } from "@/components/assistant-ui/use-sandbox-image";
 import { Button } from "@/components/ui/button";
 import {

@@ -81,15 +81,25 @@ export function openHtmlInBrowser({
   code,
   view = "preview",
   diff,
+  refetch,
 }: {
   key: string;
   name: string;
   code: string;
   view?: FileViewMode;
   diff?: string;
+  /** Re-reads the file from the chat folder; the tab's Reload uses it. */
+  refetch?: () => Promise<Blob>;
 }): void {
   const store = useBrowserStore.getState();
-  store.openFile({ blob: new Blob([code], { type: "text/html" }), name, contentType: "text/html", diff, key: `html:${key}` });
+  store.openFile({
+    blob: new Blob([code], { type: "text/html" }),
+    name,
+    contentType: "text/html",
+    diff,
+    key: `html:${key}`,
+    refetch,
+  });
   const tabId = useBrowserStore.getState().activeTabId;
   if (tabId) store.setFileView(tabId, { mode: view });
 }
