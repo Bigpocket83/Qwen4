@@ -4825,13 +4825,13 @@ export const he = {
       targetFormat: "פורמט יעד",
       targetFormatTooltip:
         "פורמט נתוני האימון שלך. זיהוי אוטומטי מתאים לרוב מערכי הנתונים.",
-      chatTemplate: "Chat template",
+      chatTemplate: "תבנית צ'אט",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "תבנית Jinja אופציונלית לאימון בפורמט צ'אט. השאר ריק כדי להשתמש בברירת המחדל של המודל או מערך הנתונים.",
+      chatTemplateEdit: "ערוך תבנית",
+      chatTemplateCustom: "תבנית מותאמת אישית",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "עוקף את תבנית הצ'אט המשמשת לעיצוב ריצת האימון הזו. שמירת תבנית ריקה או זהה לברירת המחדל של המודל מנקה את העקיפה.",
       streamingInfoAriaLabel: "מידע על הזרמת מערך נתונים",
       streaming: {
         label: "הפעל הזרמה (Streaming)",

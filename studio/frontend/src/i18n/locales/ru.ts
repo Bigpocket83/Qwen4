@@ -4778,13 +4778,13 @@ export const ru = {
       targetFormat: "Целевой формат",
       targetFormatTooltip:
         "Формат ваших обучающих данных. Автоопределение работает для большинства датасетов.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Шаблон чата",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Необязательный шаблон Jinja для обучения в формате чата. Оставьте пустым, чтобы использовать значение по умолчанию модели или датасета.",
+      chatTemplateEdit: "Изменить шаблон",
+      chatTemplateCustom: "Пользовательский шаблон",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Переопределяет шаблон чата для этого запуска обучения. Сохранение пустого шаблона или шаблона, совпадающего со значением по умолчанию модели, сбрасывает переопределение.",
       streamingInfoAriaLabel: "Информация о потоковой передаче датасета",
       streaming: {
         label: "Включить потоковую передачу",

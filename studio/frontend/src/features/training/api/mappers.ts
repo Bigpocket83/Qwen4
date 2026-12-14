@@ -483,7 +483,11 @@ export function buildTrainingStartPayload(
         ? false
         : config.trainOnCompletions,
     chat_template:
-      isEmbedding || isDecision || isCpt || isRawText || !config.chatTemplate.trim()
+      isEmbedding ||
+      isDecision ||
+      isCpt ||
+      isRawText ||
+      !config.chatTemplate.trim()
         ? null
         : config.chatTemplate,
     finetune_vision_layers: config.finetuneVisionLayers,

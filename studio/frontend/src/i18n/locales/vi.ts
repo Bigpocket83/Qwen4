@@ -5053,13 +5053,13 @@ export const vi = {
       targetFormat: "Định dạng đích",
       targetFormatTooltip:
         "Định dạng dữ liệu huấn luyện của bạn. Tự động phát hiện phù hợp với hầu hết các tập dữ liệu.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Mẫu trò chuyện",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Mẫu Jinja tùy chọn cho huấn luyện định dạng trò chuyện. Để trống để dùng mặc định của mô hình hoặc bộ dữ liệu.",
+      chatTemplateEdit: "Chỉnh sửa mẫu",
+      chatTemplateCustom: "Mẫu tùy chỉnh",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Ghi đè mẫu trò chuyện dùng để định dạng lần huấn luyện này. Lưu mẫu trống hoặc giống mặc định của mô hình sẽ xóa ghi đè.",
       streamingInfoAriaLabel: "Thông tin truyền trực tuyến tập dữ liệu",
       streaming: {
         label: "Bật truyền trực tuyến",

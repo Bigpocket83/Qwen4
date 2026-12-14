@@ -2,13 +2,13 @@
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
 import { PICKER_FOCUS_VISIBLE_CLASS } from "@/components/resource-picker/picker-focus";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -55,6 +55,7 @@ export function DatasetAdvancedSettings({
   datasetSliceEnd,
   datasetSliceStart,
   datasetStreaming,
+  isCpt,
   isDecisionModel,
   isEmbeddingModel,
   isStreamingSupported,
@@ -70,6 +71,7 @@ export function DatasetAdvancedSettings({
   datasetSliceEnd: string | null;
   datasetSliceStart: string | null;
   datasetStreaming: boolean;
+  isCpt: boolean;
   isDecisionModel: boolean;
   isEmbeddingModel: boolean;
   isStreamingSupported: boolean;
@@ -83,7 +85,7 @@ export function DatasetAdvancedSettings({
   const t = useT();
   const [open, setOpen] = useState(false);
   const showChatTemplate =
-    !isDecisionModel && !isEmbeddingModel && datasetFormat !== "raw";
+    !isCpt && !isDecisionModel && !isEmbeddingModel && datasetFormat !== "raw";
 
   return (
     <Collapsible open={open} onOpenChange={setOpen}>

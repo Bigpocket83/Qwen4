@@ -4823,13 +4823,13 @@ export const zhTW = {
       advanced: "進階",
       targetFormat: "目標格式",
       targetFormatTooltip: "訓練資料的格式。「自動偵測」適用於大多數資料集。",
-      chatTemplate: "Chat template",
+      chatTemplate: "聊天範本",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "用於聊天格式訓練的可選 Jinja 範本。留空則使用模型或資料集的預設範本。",
+      chatTemplateEdit: "編輯範本",
+      chatTemplateCustom: "自訂範本",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "覆寫本次訓練執行所使用的聊天範本。儲存空白範本或與模型預設範本相同的範本將清除覆寫。",
       streamingInfoAriaLabel: "資料集串流資訊",
       streaming: {
         label: "啟用串流",

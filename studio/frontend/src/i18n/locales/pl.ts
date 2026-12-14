@@ -5106,13 +5106,13 @@ export const pl = {
       targetFormat: "Format docelowy",
       targetFormatTooltip:
         "Format danych treningowych. Automatyczne wykrywanie działa dla większości zbiorów danych.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Szablon czatu",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Opcjonalny szablon Jinja do trenowania w formacie czatu. Pozostaw puste, aby użyć domyślnego szablonu modelu lub zbioru danych.",
+      chatTemplateEdit: "Edytuj szablon",
+      chatTemplateCustom: "Własny szablon",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Zastępuje szablon czatu używany do formatowania tego przebiegu trenowania. Zapisanie pustego szablonu lub zgodnego z domyślnym szablonem modelu usuwa zastąpienie.",
       streamingInfoAriaLabel: "Informacje o strumieniowaniu zbioru danych",
       streaming: {
         label: "Włącz strumieniowanie",

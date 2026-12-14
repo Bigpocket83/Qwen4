@@ -4949,13 +4949,13 @@ export const sv = {
       targetFormat: "Målformat",
       targetFormatTooltip:
         "Formatet på din träningsdata. Automatisk identifiering fungerar för de flesta datauppsättningar.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Chattmall",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Valfri Jinja-mall för träning i chattformat. Lämna tomt för att använda modellens eller datasetets standard.",
+      chatTemplateEdit: "Redigera mall",
+      chatTemplateCustom: "Anpassad mall",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Åsidosätter chattmallen som används för att formatera denna träningskörning. Att spara en tom mall eller en som matchar modellens standard rensar åsidosättningen.",
       streamingInfoAriaLabel: "Information om strömning av datauppsättning",
       streaming: {
         label: "Aktivera strömning",

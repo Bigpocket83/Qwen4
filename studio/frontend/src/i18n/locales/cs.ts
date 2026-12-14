@@ -5074,13 +5074,13 @@ export const cs = {
       targetFormat: "Cílový formát",
       targetFormatTooltip:
         "Formát vašich trénovacích dat. Automatické rozpoznání funguje u většiny datových sad.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Šablona chatu",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Volitelná šablona Jinja pro trénování ve formátu chatu. Ponechte prázdné pro použití výchozí šablony modelu nebo datové sady.",
+      chatTemplateEdit: "Upravit šablonu",
+      chatTemplateCustom: "Vlastní šablona",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Přepíše šablonu chatu použitou k formátování tohoto trénování. Uložením prázdné šablony nebo šablony shodné s výchozí šablonou modelu přepis zrušíte.",
       streamingInfoAriaLabel: "Informace o streamování datové sady",
       streaming: {
         label: "Zapnout streamování",

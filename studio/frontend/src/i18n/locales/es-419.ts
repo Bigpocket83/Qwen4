@@ -5125,13 +5125,13 @@ export const es419 = {
       targetFormat: "Formato de destino",
       targetFormatTooltip:
         "Formato de tus datos de entrenamiento. La detección automática funciona para la mayoría de los conjuntos de datos.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Plantilla de chat",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Plantilla Jinja opcional para entrenamiento en formato de chat. Déjalo vacío para usar el valor predeterminado del modelo o del conjunto de datos.",
+      chatTemplateEdit: "Editar plantilla",
+      chatTemplateCustom: "Plantilla personalizada",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Reemplaza la plantilla de chat usada para formatear esta ejecución de entrenamiento. Guardar una plantilla vacía o igual a la predeterminada del modelo borra el reemplazo.",
       streamingInfoAriaLabel:
         "Información sobre el streaming del conjunto de datos",
       streaming: {

@@ -5053,13 +5053,13 @@ export const tr = {
       targetFormat: "Hedef Biçim",
       targetFormatTooltip:
         "Eğitim verilerinizin biçimi. Otomatik algılama çoğu veri kümesinde işe yarar.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Sohbet şablonu",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Sohbet formatında eğitim için isteğe bağlı Jinja şablonu. Model veya veri kümesi varsayılanını kullanmak için boş bırakın.",
+      chatTemplateEdit: "Şablonu düzenle",
+      chatTemplateCustom: "Özel şablon",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Bu eğitim çalıştırmasını biçimlendirmek için kullanılan sohbet şablonunu geçersiz kılar. Boş veya model varsayılanıyla aynı bir şablon kaydetmek geçersiz kılmayı temizler.",
       streamingInfoAriaLabel: "Veri kümesi akış bilgileri",
       streaming: {
         label: "Akışı etkinleştir",

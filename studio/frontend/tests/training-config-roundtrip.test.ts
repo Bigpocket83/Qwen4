@@ -34,7 +34,10 @@ function seedTunedModelDefaults(): void {
   const config = yaml.load(
     readFileSync(TUNED_MODEL_CONFIG, "utf8"),
   ) as BackendModelConfig;
-  useTrainingConfigStore.setState(mapBackendModelConfigToTrainingPatch(config));
+  useTrainingConfigStore.setState({
+    ...mapBackendModelConfigToTrainingPatch(config),
+    chatTemplate: "",
+  });
 }
 
 /** userEditRevision is edit bookkeeping, not config, so it is excluded. */
@@ -101,7 +104,6 @@ test("a tuned model recipe survives an unrelated import", () => {
   assert.equal(after.trainOnCompletions, true);
   assert.equal(after.loraAlpha, 16);
 });
-
 
 test("a custom chat template survives YAML export and import", () => {
   seedTunedModelDefaults();

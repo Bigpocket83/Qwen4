@@ -255,6 +255,7 @@ _FORMAT_KEYS = (
     "format_type",
     "dataset_name",
     "custom_format_mapping",
+    "chat_template",
 )
 _PLAIN_SCALARS = (str, int, float, bool, type(None))
 
@@ -319,7 +320,7 @@ def _preview(tokenizer, config: dict, request: dict) -> dict:
     model_name = config["model_name"]
     if request.get("text") and request.get("raw_text"):
         texts, final_format, dataset_template = _format_rows(
-            tokenizer, request, [{"text": request["text"]}]
+            copy.deepcopy(tokenizer), request, [{"text": request["text"]}]
         )
         first_text = texts[0]
     elif request.get("text") is not None:
@@ -337,8 +338,7 @@ def _preview(tokenizer, config: dict, request: dict) -> dict:
         )
         first_text = texts[0] if texts else None
         texts = _sample(texts, int(request.get("num_samples") or 3), request.get("seed") or 0)
-    if not getattr(tokenizer, "chat_template", None):
-        tokenizer = copy.deepcopy(tokenizer)
+    tokenizer = copy.deepcopy(tokenizer)
     tokenizer = get_training_chat_template(
         tokenizer,
         model_name,

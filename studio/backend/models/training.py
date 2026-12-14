@@ -775,7 +775,10 @@ class TrainingStartRequest(BaseModel):
     chat_template: Optional[str] = Field(
         None,
         max_length = 512 * 1024,
-        description = "Custom tokenizer chat template used for chat-format training; omitted keeps the model or dataset default",
+        description = (
+            "Custom tokenizer chat template used for chat-format training; "
+            "omitted keeps the model or dataset default"
+        ),
     )
 
     finetune_vision_layers: bool = Field(False, description = "Finetune vision layers")
@@ -1075,7 +1078,7 @@ class TokenPreviewRequest(BaseModel):
     format_type: str = "auto"
     custom_format_mapping: Optional[Dict[str, Any]] = None
     train_on_completions: bool = True
-    chat_template: Optional[str] = None
+    chat_template: Optional[str] = Field(None, max_length = 512 * 1024)
     is_cpt: bool = False
     max_seq_length: int = Field(2048, ge = 1, le = 1_048_576)
     num_samples: int = Field(3, ge = 1, le = 8)

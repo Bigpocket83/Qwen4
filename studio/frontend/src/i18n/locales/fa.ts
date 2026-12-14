@@ -5038,13 +5038,13 @@ export const fa = {
       targetFormat: "قالب هدف",
       targetFormatTooltip:
         "قالب دادهٔ آموزشی شما. تشخیص خودکار برای بیشتر مجموعه‌داده‌ها کار می‌کند.",
-      chatTemplate: "Chat template",
+      chatTemplate: "قالب گفتگو",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "قالب Jinja اختیاری برای آموزش با قالب گفتگو. برای استفاده از پیش‌فرض مدل یا مجموعه داده خالی بگذارید.",
+      chatTemplateEdit: "ویرایش قالب",
+      chatTemplateCustom: "قالب سفارشی",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "قالب گفتگوی استفاده‌شده برای قالب‌بندی این اجرای آموزش را جایگزین می‌کند. ذخیره یک قالب خالی یا یکسان با پیش‌فرض مدل، جایگزینی را پاک می‌کند.",
       streamingInfoAriaLabel: "اطلاعات جریان‌دهی مجموعه‌داده",
       streaming: {
         label: "فعال کردن جریان‌دهی",

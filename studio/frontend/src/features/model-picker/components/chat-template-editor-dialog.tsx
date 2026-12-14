@@ -28,6 +28,7 @@ interface ChatTemplateEditorDialogProps {
   value: string | null;
   defaultTemplate: string | null;
   defaultLoading: boolean;
+  defaultError?: string | null;
   onSave: (override: string | null) => void;
   readOnly?: boolean;
   description?: string;
@@ -39,6 +40,7 @@ export function ChatTemplateEditorDialog({
   value,
   defaultTemplate,
   defaultLoading,
+  defaultError = null,
   onSave,
   readOnly = false,
   description,
@@ -145,9 +147,12 @@ export function ChatTemplateEditorDialog({
                 max: MAX_CHAT_TEMPLATE_BYTES.toLocaleString(),
               })}
             </span>
-            {error ? (
-              <span className="truncate text-red-500" title={error}>
-                {error}
+            {error ?? defaultError ? (
+              <span
+                className="truncate text-red-500"
+                title={error ?? defaultError ?? undefined}
+              >
+                {error ?? defaultError}
               </span>
             ) : null}
           </div>

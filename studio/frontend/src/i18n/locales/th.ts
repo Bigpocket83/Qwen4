@@ -4867,13 +4867,13 @@ export const th = {
       targetFormat: "รูปแบบเป้าหมาย",
       targetFormatTooltip:
         "รูปแบบของข้อมูลการเทรน การตรวจหาอัตโนมัติใช้ได้กับชุดข้อมูลส่วนใหญ่",
-      chatTemplate: "Chat template",
+      chatTemplate: "เทมเพลตแชท",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "เทมเพลต Jinja เสริมสำหรับการฝึกในรูปแบบแชท เว้นว่างไว้เพื่อใช้ค่าเริ่มต้นของโมเดลหรือชุดข้อมูล",
+      chatTemplateEdit: "แก้ไขเทมเพลต",
+      chatTemplateCustom: "เทมเพลตกำหนดเอง",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "แทนที่เทมเพลตแชทที่ใช้จัดรูปแบบการฝึกครั้งนี้ การบันทึกเทมเพลตว่างหรือเทมเพลตที่ตรงกับค่าเริ่มต้นของโมเดลจะล้างการแทนที่",
       streamingInfoAriaLabel: "ข้อมูลการสตรีมชุดข้อมูล",
       streaming: {
         label: "เปิดใช้การสตรีม",

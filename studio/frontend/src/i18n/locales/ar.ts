@@ -4756,13 +4756,13 @@ export const ar = {
       targetFormat: "التنسيق المستهدف",
       targetFormatTooltip:
         "تنسيق بيانات التدريب الخاصة بك. يعمل الاكتشاف التلقائي مع معظم مجموعات البيانات.",
-      chatTemplate: "Chat template",
+      chatTemplate: "قالب المحادثة",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "قالب Jinja اختياري للتدريب بتنسيق المحادثة. اتركه فارغًا لاستخدام الإعداد الافتراضي للنموذج أو مجموعة البيانات.",
+      chatTemplateEdit: "تعديل القالب",
+      chatTemplateCustom: "قالب مخصص",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "تجاوز قالب المحادثة المستخدم لتنسيق تشغيل التدريب هذا. يؤدي حفظ قالب فارغ أو مطابق للإعداد الافتراضي للنموذج إلى مسح التجاوز.",
       streamingInfoAriaLabel: "معلومات بث مجموعة البيانات",
       streaming: {
         label: "تفعيل البث",

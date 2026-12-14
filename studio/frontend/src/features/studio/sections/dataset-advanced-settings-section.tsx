@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright 2026-present the Unsloth AI Inc. team. All rights reserved. See /studio/LICENSE.AGPL-3.0
 
-import { useHfTokenStore } from "@/features/hub";
-import { fetchDefaultChatTemplate } from "@/features/model-picker/api/templates";
-import { ChatTemplateEditorDialog } from "@/features/model-picker/components/chat-template-editor-dialog";
+import {
+  ChatTemplateEditorDialog,
+  useDefaultChatTemplate,
+} from "@/features/model-picker";
 import { useTrainingConfigStore } from "@/features/training";
 import { useT } from "@/i18n";
 import { toast } from "@/lib/toast";
@@ -38,6 +39,7 @@ export function DatasetAdvancedSettingsSection() {
     setDatasetSliceStart,
     setDatasetStreaming,
     trainOnCompletions,
+    trainingMethod,
   } = useTrainingConfigStore(
     useShallow((state) => ({
       chatTemplate: state.chatTemplate,
@@ -63,38 +65,15 @@ export function DatasetAdvancedSettingsSection() {
       setDatasetSliceStart: state.setDatasetSliceStart,
       setDatasetStreaming: state.setDatasetStreaming,
       trainOnCompletions: state.trainOnCompletions,
+      trainingMethod: state.trainingMethod,
     })),
   );
-  const hfToken = useHfTokenStore((state) => state.token);
   const [templateEditorOpen, setTemplateEditorOpen] = useState(false);
-  const [defaultTemplate, setDefaultTemplate] = useState<string | null>(null);
-  const [defaultTemplateLoading, setDefaultTemplateLoading] = useState(false);
-
-  useEffect(() => {
-    if (!templateEditorOpen || !selectedModel) {
-      return;
-    }
-    const controller = new AbortController();
-    setDefaultTemplate(null);
-    setDefaultTemplateLoading(true);
-    fetchDefaultChatTemplate(selectedModel, null, hfToken, controller.signal)
-      .then((template) => {
-        if (!controller.signal.aborted) {
-          setDefaultTemplate(template);
-        }
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) {
-          setDefaultTemplate(null);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setDefaultTemplateLoading(false);
-        }
-      });
-    return () => controller.abort();
-  }, [templateEditorOpen, selectedModel, hfToken]);
+  const templateDefaults = useDefaultChatTemplate(
+    selectedModel || null,
+    null,
+    templateEditorOpen,
+  );
 
   const streamingBlockers = getDatasetStreamingBlockers({
     datasetEvalSplit,
@@ -138,6 +117,7 @@ export function DatasetAdvancedSettingsSection() {
         datasetSliceEnd={datasetSliceEnd}
         datasetSliceStart={datasetSliceStart}
         datasetStreaming={datasetStreaming}
+        isCpt={trainingMethod === "cpt"}
         isDecisionModel={isDecisionModel}
         isEmbeddingModel={isEmbeddingModel}
         isStreamingSupported={isStreamingSupported}
@@ -152,8 +132,9 @@ export function DatasetAdvancedSettingsSection() {
         open={templateEditorOpen}
         onOpenChange={setTemplateEditorOpen}
         value={chatTemplate.trim() ? chatTemplate : null}
-        defaultTemplate={defaultTemplate}
-        defaultLoading={defaultTemplateLoading}
+        defaultTemplate={templateDefaults.template}
+        defaultLoading={templateDefaults.loading}
+        defaultError={templateDefaults.error}
         description={t("studio.dataset.chatTemplateEditorDescription")}
         onSave={(override) => setChatTemplate(override ?? "")}
       />

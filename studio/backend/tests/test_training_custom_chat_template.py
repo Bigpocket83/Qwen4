@@ -11,8 +11,10 @@ if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 
 from datasets import Dataset
+import pytest
+from pydantic import ValidationError
 
-from models.training import TrainingStartRequest
+from models.training import TokenPreviewRequest, TrainingStartRequest
 from utils.datasets import format_and_template_dataset
 from utils.datasets.chat_templates import get_training_chat_template
 
@@ -33,11 +35,14 @@ class _Tokenizer:
             raise ValueError("chat_template is not set")
         if self.chat_template == CUSTOM_TEMPLATE:
             return (
-                "".join(f"<{message['role']}>{message['content']}" for message in conversation)
+                "".join(
+                    "<" + message["role"] + ">" + message["content"]
+                    for message in conversation
+                )
                 + self.eos_token
             )
         return "".join(
-            f"<|im_start|>{message['role']}\n{message['content']}<|im_end|>\n"
+            "<|im_start|>" + message["role"] + "\n" + message["content"] + "<|im_end|>\n"
             for message in conversation
         )
 
@@ -105,3 +110,58 @@ def test_blank_chat_template_is_treated_as_absent():
     )
 
     assert request.chat_template is None
+
+
+def test_token_preview_request_enforces_chat_template_size_cap():
+    with pytest.raises(ValidationError):
+        TokenPreviewRequest(
+            model_name = "unsloth/Qwen3.5-0.8B-Base",
+            chat_template = "x" * (512 * 1024 + 1),
+        )
+
+
+def test_token_preview_worker_memo_key_and_tokenizer_isolation():
+    from core.training import token_preview_worker as worker
+
+    assert "chat_template" in worker._FORMAT_KEYS
+
+    class _PreviewTok(_Tokenizer):
+        chat_template = "checkpoint-template"
+
+        def __call__(self, texts, **kwargs):
+            return {"input_ids": [[1, 2, 3] for _ in texts]}
+
+        def convert_ids_to_tokens(self, ids):
+            return [f"t{i}" for i in ids]
+
+        def decode(self, ids, **kwargs):
+            return "".join(f"t{i}" for i in ids)
+
+        def __len__(self):
+            return 16
+
+    shared = _PreviewTok()
+    cfg = {"model_name": "unsloth/Qwen3.5-0.8B-Base"}
+    out = worker._preview(
+        shared,
+        cfg,
+        {
+            "text": "hello",
+            "final_format": "chatml_messages",
+            "chat_template": CUSTOM_TEMPLATE,
+            "train_on_completions": False,
+        },
+    )
+    assert out["example_text"] is not None and out["example_text"].startswith("<user>")
+    assert shared.chat_template == "checkpoint-template"
+
+
+def test_mlx_trainer_adapter_accepts_chat_template_and_route_forwards_it():
+    import inspect
+
+    from core.training.training import _MLXTrainerAdapter
+    from routes import training as training_route
+
+    params = inspect.signature(_MLXTrainerAdapter.load_and_format_dataset).parameters
+    assert "chat_template" in params
+    assert '"chat_template": request.chat_template' in inspect.getsource(training_route)

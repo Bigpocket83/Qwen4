@@ -5092,13 +5092,13 @@ export const uk = {
       targetFormat: "Цільовий формат",
       targetFormatTooltip:
         "Формат ваших даних для навчання. Автовизначення працює для більшості наборів даних.",
-      chatTemplate: "Chat template",
+      chatTemplate: "Шаблон чату",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Необов'язковий шаблон Jinja для навчання у форматі чату. Залиште порожнім, щоб використати значення за замовчуванням моделі або датасету.",
+      chatTemplateEdit: "Редагувати шаблон",
+      chatTemplateCustom: "Власний шаблон",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Перевизначає шаблон чату для цього запуску навчання. Збереження порожнього шаблона або шаблона, що збігається зі стандартним для моделі, очищає перевизначення.",
       streamingInfoAriaLabel: "Відомості про потокове передавання набору даних",
       streaming: {
         label: "Увімкнути потокове передавання",

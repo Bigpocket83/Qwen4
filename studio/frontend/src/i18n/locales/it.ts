@@ -4779,13 +4779,13 @@ export const it = {
         manualInvalid: "Questo valore contiene caratteri non supportati.",
       },
       sourceAriaLabel: "Origine del dataset",
-      chatTemplate: "Chat template",
+      chatTemplate: "Template di chat",
       chatTemplateTooltip:
-        "Optional Jinja template for chat-format training. Leave empty to use the model or dataset default.",
-      chatTemplateEdit: "Edit template",
-      chatTemplateCustom: "Custom template",
+        "Template Jinja opzionale per l'addestramento in formato chat. Lascia vuoto per usare il valore predefinito del modello o del dataset.",
+      chatTemplateEdit: "Modifica template",
+      chatTemplateCustom: "Template personalizzato",
       chatTemplateEditorDescription:
-        "Override the chat template used to format this training run. Saving an empty template or one that matches the model default clears the override.",
+        "Sostituisce il template di chat usato per formattare questa sessione di addestramento. Salvare un template vuoto o uguale a quello predefinito del modello cancella la sostituzione.",
       streamingInfoAriaLabel: "Informazioni sullo streaming del dataset",
       uploadDetails: "Dettagli del caricamento",
       uploadDetailsTooltip:

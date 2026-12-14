@@ -736,7 +736,7 @@ def apply_chat_template_to_dataset(
     if final_format == "alpaca":
 
         dataset_template = None if native_alpaca else "alpaca"
-        tokenizer = get_training_chat_template(tokenizer, model_name, final_format, chat_template)
+        tokenizer = get_training_chat_template(tokenizer, model_name, final_format)
         uses_content_parts = hasattr(tokenizer, "image_processor") or hasattr(tokenizer, "tokenizer")
         if native_alpaca:
             # Later splits (a ChatML eval file) must not swap the template the masker reads.

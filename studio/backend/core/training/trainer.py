@@ -3710,7 +3710,6 @@ class UnslothTrainer:
         local_datasets: Optional[List[str]] = None,
         local_eval_datasets: Optional[List[str]] = None,
         custom_format_mapping: Optional[Dict[str, Any]] = None,
-        chat_template: Optional[str] = None,
         subset: Optional[str] = None,
         train_split: str = "train",
         eval_split: Optional[str] = None,
@@ -3728,6 +3727,7 @@ class UnslothTrainer:
         max_train_rows: Optional[int] = None,
         max_train_rows_seed: int = 3407,
         prefer_native_alpaca: bool = False,
+        chat_template: Optional[str] = None,
     ) -> Optional[tuple]:
         """hf_token must reach every load_dataset call; otherwise gated datasets read the ambient
         HF_TOKEN."""

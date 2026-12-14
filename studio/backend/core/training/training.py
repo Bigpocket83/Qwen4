@@ -1021,6 +1021,8 @@ class _MLXTrainerAdapter:
         hf_token: Optional[str] = None,
         max_train_rows: Optional[int] = None,
         max_train_rows_seed: int = 3407,
+        prefer_native_alpaca: bool = False,
+        chat_template: Optional[str] = None,
     ) -> Optional[tuple]:
         # Signature must match UnslothTrainer; MLX ignores these arguments.
         self._dataset_config = {
@@ -1029,6 +1031,7 @@ class _MLXTrainerAdapter:
             "local_eval_datasets": local_eval_datasets,
             "format_type": format_type or "",
             "custom_format_mapping": custom_format_mapping,
+            "chat_template": chat_template,
             "subset": subset,
             "train_split": train_split or "train",
             "eval_split": eval_split,
