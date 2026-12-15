@@ -3206,6 +3206,11 @@ export const ru = {
         dismissNotice: "Скрыть",
         unusableDevice: "недоступен",
         unknownDevice: "Неизвестный GPU",
+        otherVendorNote:
+          "Также на этом компьютере. Установленный PyTorch для {backend} не может обучать на них.",
+        vendorDevice: "GPU {vendor}",
+        notTrainable: "не для обучения",
+        runsGguf: "запускает чат GGUF",
         deviceWithIndex: "GPU {index}",
         vramUtilization: "VRAM",
         used: "{value} использовано",
