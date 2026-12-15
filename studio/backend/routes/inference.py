@@ -6928,6 +6928,12 @@ async def _select_request_tools(
     ):
         tools = [t for t in tools if t["function"]["name"] in _MEMORY_LOOP_TOOL_NAMES]
     tools += memory_tools
+    from core.claw.tools import offered as claw_tools_offered
+
+    # Only the claw's own requests get its tools; Studio's memory is its own there.
+    claw_tools = claw_tools_offered() if tools_on else None
+    if claw_tools is not None:
+        tools = [t for t in tools if t["function"]["name"] != "update_memory"] + claw_tools
     tools = _tools_for_search_images(tools)
     # Before the MCP append: Full access says nothing about how an MCP server runs.
     if payload.bypass_permissions:
