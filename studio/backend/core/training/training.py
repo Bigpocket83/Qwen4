@@ -395,6 +395,7 @@ def _build_training_worker_config(values: dict[str, Any]) -> dict[str, Any]:
         "use_rslora": values.get("use_rslora", False),
         "use_loftq": values.get("use_loftq", False),
         "use_dora": values.get("use_dora", False),
+        "chat_template": values.get("chat_template"),
         "train_on_completions": values.get(
             "train_on_completions",
             not (
@@ -1020,6 +1021,8 @@ class _MLXTrainerAdapter:
         hf_token: Optional[str] = None,
         max_train_rows: Optional[int] = None,
         max_train_rows_seed: int = 3407,
+        prefer_native_alpaca: bool = False,
+        chat_template: Optional[str] = None,
     ) -> Optional[tuple]:
         # Signature must match UnslothTrainer; MLX ignores these arguments.
         self._dataset_config = {
@@ -1028,6 +1031,7 @@ class _MLXTrainerAdapter:
             "local_eval_datasets": local_eval_datasets,
             "format_type": format_type or "",
             "custom_format_mapping": custom_format_mapping,
+            "chat_template": chat_template,
             "subset": subset,
             "train_split": train_split or "train",
             "eval_split": eval_split,
