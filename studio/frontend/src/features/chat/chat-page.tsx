@@ -3523,6 +3523,7 @@ export function ChatPage({
       selection.modelId,
       {
         isReasoningProvider: provider?.isReasoningModel === true,
+        providerId: provider?.id ?? null,
         baseUrl: provider?.baseUrl ?? null,
         apiType: provider?.apiType,
         reasoningConfig: provider?.reasoningConfig,
@@ -3727,6 +3728,7 @@ export function ChatPage({
       selection.modelId,
       {
         isReasoningProvider: provider?.isReasoningModel === true,
+        providerId: provider?.id ?? null,
         baseUrl: provider?.baseUrl ?? null,
         apiType: provider?.apiType,
         reasoningConfig: provider?.reasoningConfig,
@@ -3760,6 +3762,7 @@ export function ChatPage({
       selection.modelId,
       {
         isReasoningProvider: provider?.isReasoningModel === true,
+        providerId: provider?.id ?? null,
         baseUrl: provider?.baseUrl ?? null,
         apiType: provider?.apiType,
         reasoningConfig: provider?.reasoningConfig,
@@ -4439,6 +4442,9 @@ export function ChatPage({
           selectedExternal?.modelId,
           {
             isReasoningProvider: selectedProvider?.isReasoningModel === true,
+            // Scope a Custom connection's live catalog so a fresh pick honors its
+            // published per-model ladder and default effort (#21510).
+            providerId: selectedProvider?.id ?? selectedExternal?.providerId ?? null,
             baseUrl: selectedProvider?.baseUrl ?? null,
             apiType: selectedProvider?.apiType,
             reasoningConfig: selectedProvider?.reasoningConfig,
