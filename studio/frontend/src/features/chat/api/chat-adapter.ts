@@ -11,6 +11,8 @@ import {
 import { speakerModelRun } from "@/features/characters/speaker-model-run";
 import type { ModelStamp } from "../model-switch";
 import { estimateTokenCount } from "@/lib/estimate-tokens";
+import { ASK_USER_TOOL_NAME, askUserSkipped } from "../utils/ask-user";
+import { useChatPreferencesStore } from "../stores/chat-preferences-store";
 import { hasChatFullAccess, withChatFullAccess } from "../utils/chat-full-access";
 import { notifyChatImageToolSettled } from "./chat-image-tool-events";
 
@@ -568,6 +570,15 @@ import {
   offloadCountsFrom,
   offloadWarning,
 } from "../lib/partial-offload";
+
+/** Off in Settings > Chat, after Skip, and in Compare, whose shared composer cannot send the answer. */
+function askUserTool(userMessages: string[], pairId?: string): string[] {
+  return !pairId &&
+    useChatPreferencesStore.getState().followUpQuestions &&
+    !askUserSkipped(userMessages.at(-1), translate("askUser.skipMessage"))
+    ? [ASK_USER_TOOL_NAME]
+    : [];
+}
 
 /** Say what an automatic chat load unloaded to make room, e.g. the speech model read aloud uses. */
 function reportEvicted(loadResp: unknown): void {
@@ -2579,6 +2590,7 @@ export async function buildLocalTokenCountExtras(
       ...browserTools,
       ...computerTools,
       ...localMediaTools,
+      ...askUserTool(userTexts(messages)),
     ],
     mcp_enabled: mcpEnabledForChat,
     ...(sessionId ? { session_id: sessionId } : {}),
@@ -7481,6 +7493,7 @@ export function createOpenAIStreamAdapter(
                         : []),
                       ...(webFetchEnabledForThisTurn ? ["web_fetch"] : []),
                       ...hostedCodeToolsForThisTurn,
+                      ...askUserTool(userTexts(outboundMessages), options.pairId),
                     ],
                     mcp_enabled: mcpEnabledForChat,
                     permission_mode: permissionMode,
@@ -7719,6 +7732,7 @@ export function createOpenAIStreamAdapter(
                     ...browserTools,
                     ...computerTools,
                     ...localMediaTools,
+                    ...askUserTool(userTexts(outboundMessages), options.pairId),
                   ],
                   mcp_enabled: mcpEnabledForChat,
                   ...(ragEnabled || projectRagEnabled
