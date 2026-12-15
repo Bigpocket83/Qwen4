@@ -355,6 +355,20 @@ const SHAREGPT_ROLES = new Map<string, MessageRecord["role"]>([
   ["system", "system"],
 ]);
 
+// ShareGPT's own speaker names; an OpenAI message never uses them.
+const SHAREGPT_ONLY_ROLES = new Set(["human", "gpt", "input", "output"]);
+
+/** A from/value turn, or a human/gpt role: datasets write these under "messages" too, and the backend formatter reads them. */
+function isShareGptTurn(turn: unknown): boolean {
+  if (typeof turn !== "object" || turn === null) {
+    return false;
+  }
+  const { role, from } = turn as Record<string, unknown>;
+  return typeof role === "string" && role.trim()
+    ? SHAREGPT_ONLY_ROLES.has(role.trim().toLowerCase())
+    : typeof from === "string";
+}
+
 function sharegptToRecords(
   conversations: unknown[],
   threadId: string,
@@ -396,6 +410,17 @@ function sharegptToRecords(
     idx++;
   }
   return records;
+}
+
+/** A "messages" list goes through the ShareGPT reader when it holds ShareGPT turns, else the OpenAI reader. */
+function messagesListToRecords(
+  list: unknown[],
+  threadId: string,
+  baseTs: number,
+): MessageRecord[] {
+  return list.some(isShareGptTurn)
+    ? sharegptToRecords(list, threadId, baseTs)
+    : oaiMessagesToRecords(list, threadId, baseTs);
 }
 
 function markdownToRecords(
@@ -705,7 +730,7 @@ export function recordToConversation(
 
   let messages: MessageRecord[] = [];
   if (Array.isArray(obj.messages) && obj.messages.length > 0) {
-    messages = oaiMessagesToRecords(obj.messages, threadId, baseTs);
+    messages = messagesListToRecords(obj.messages, threadId, baseTs);
   }
   if (
     messages.length === 0 &&
