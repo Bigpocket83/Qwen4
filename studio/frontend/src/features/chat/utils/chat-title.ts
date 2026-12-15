@@ -399,10 +399,10 @@ function titleMaxTokens(connection: ResolvedExternalConnection): number {
 }
 
 const TITLE_SYSTEM_PROMPT =
-  "Write 1 concise chat title summarizing the conversation topic, not the user's exact wording. Use the assistant reply as context when provided. Rules: 2-6 words, no quotes, no punctuation, do not echo input. Write the title in the same language as the conversation. Output title only.";
+  "Write 1 concise chat title summarizing the conversation topic, not the user's exact wording. Use the assistant reply as context when provided. Rules: 2-6 words, no quotes, no punctuation, do not echo input. For English titles, use Title Case. Write the title in the same language as the conversation. Output title only.";
 
 const TITLE_REFRESH_SYSTEM_PROMPT =
-  "Write 1 concise chat title for what this conversation is about now. The excerpt holds its latest messages, oldest first; weight the newest most. Rules: 2-6 words, no quotes, no punctuation, do not echo input. Write the title in the same language as the conversation. Output title only.";
+  "Write 1 concise chat title for what this conversation is about now. The excerpt holds its latest messages, oldest first; weight the newest most. Rules: 2-6 words, no quotes, no punctuation, do not echo input. For English titles, use Title Case. Write the title in the same language as the conversation. Output title only.";
 
 // About 250 tokens however long the chat: the last 2-3 turns, Open WebUI's {{MESSAGES:END:2}} window.
 const REFRESH_MESSAGE_CHARS = 300;
@@ -521,7 +521,14 @@ export function heuristicChatTitle(messages: readonly MessageRecord[]): string |
   }
   if (!best) return fallbackTitleFromUserText(anchor.text);
   const title = best.words.join(" ");
-  return fallbackTitleFromUserText(title.charAt(0).toUpperCase() + title.slice(1));
+  const firstWord = best.words[0] ?? "";
+  const firstLetter = firstWord.search(/[A-Za-z]/);
+  const preserveFirst =
+    firstLetter >= 0 && /[A-Z]/.test(firstWord.slice(firstLetter + 1));
+  const seeded = preserveFirst
+    ? title
+    : title.charAt(0).toUpperCase() + title.slice(1);
+  return fallbackTitleFromUserText(toTitleCase(seeded));
 }
 
 export function buildTitleRefreshRequest(
@@ -598,7 +605,11 @@ async function readTitle(
   }
   const visible = content.replace(/<think>[\s\S]*?<\/think>/gi, "");
   if (!visible || /<\/?think>/i.test(visible)) return { title: null, thinkingCut: false };
-  return { title: normalizeTitle(visible), thinkingCut: false };
+  const normalized = normalizeTitle(visible);
+  return {
+    title: normalized ? toTitleCase(normalized) : null,
+    thinkingCut: false,
+  };
 }
 
 export async function titleFromStream(
@@ -637,4 +648,174 @@ export function normalizeTitle(raw: string): string | null {
   const joined = words.join(" ").trim();
   const clipped = joined.length > 60 ? cutToUnits(joined, 60).trimEnd() : joined;
   return /[^\p{M}\u200C\s]/u.test(clipped) ? clipped : null;
+}
+
+const TITLE_MINOR_WORDS = new Set([
+  "a",
+  "an",
+  "the",
+  "and",
+  "but",
+  "or",
+  "nor",
+  "for",
+  "as",
+  "at",
+  "by",
+  "from",
+  "in",
+  "of",
+  "on",
+  "to",
+  "up",
+  "via",
+  "per",
+]);
+
+function titleCaseSegment(segment: string): string {
+  const firstLetter = segment.search(/[A-Za-z]/);
+  if (firstLetter < 0) return segment;
+  // Words with inner capitals keep their spelling: LoRA, iPhone, CSV.
+  if (/[A-Z]/.test(segment.slice(firstLetter + 1))) return segment;
+  return (
+    segment.slice(0, firstLetter) +
+    segment.charAt(firstLetter).toUpperCase() +
+    segment.slice(firstLetter + 1)
+  );
+}
+
+// Words that give away a non-English title written in plain ASCII letters.
+const NON_ENGLISH_TITLE_WORDS = new Set([
+  "de",
+  "les",
+  "une",
+  "pour",
+  "avec",
+  "dans",
+  "chez",
+  "que",
+  "qui",
+  "sur",
+  "entre",
+  "cette",
+  "sont",
+  "leur",
+  "leurs",
+  "nous",
+  "vous",
+  "beaucoup",
+  "und",
+  "der",
+  "das",
+  "dem",
+  "zu",
+  "ist",
+  "ein",
+  "eine",
+  "nicht",
+  "auch",
+  "vom",
+  "zum",
+  "zur",
+  "wird",
+  "werden",
+  "sein",
+  "ihre",
+  "ihren",
+  "unos",
+  "unas",
+  "para",
+  "por",
+  "sobre",
+  "hasta",
+  "desde",
+  "donde",
+  "cuando",
+  "este",
+  "esta",
+  "esto",
+  "ese",
+  "esa",
+  "gli",
+  "delle",
+  "degli",
+  "uno",
+  "sono",
+  "anche",
+  "tra",
+  "fra",
+  "sul",
+  "nel",
+  "nella",
+  "questo",
+  "questa",
+  "dove",
+  "quando",
+  "uns",
+  "umas",
+  "onde",
+  "het",
+  "een",
+  "naar",
+  "ook",
+  "zijn",
+  "wordt",
+  "worden",
+  "heeft",
+  "deze",
+  "dit",
+  "waar",
+  "wanneer",
+  "tussen",
+  "och",
+  "att",
+  "det",
+  "som",
+  "hvor",
+  "denne",
+  "dette",
+]);
+
+export function toTitleCase(title: string): string {
+  // Only plain ASCII titles are reformatted, and only when no word gives away another
+  // language. Other scripts and languages keep the casing the model chose.
+  const asciiProbe = title.replace(/[\u2018\u2019\u201C\u201D]/g, "'");
+  if (/[\u0080-\uFFFF]/u.test(asciiProbe)) return title;
+  if (
+    (asciiProbe.toLowerCase().match(/[a-z]+/g) ?? []).some((word) =>
+      NON_ENGLISH_TITLE_WORDS.has(word),
+    )
+  ) {
+    return title;
+  }
+  const words = title.split(" ");
+  return words
+    .map((word, index) => {
+      if (!word) return word;
+      const minor = index > 0 && index < words.length - 1;
+      const letterGrade =
+        word === "A" && index > 0 && words[index - 1]?.toLowerCase() === "an";
+      if (
+        minor &&
+        !letterGrade &&
+        !word.includes("-") &&
+        TITLE_MINOR_WORDS.has(word.toLowerCase())
+      ) {
+        return word.toLowerCase();
+      }
+      return word
+        .split("-")
+        .map((segment, segIndex, parts) => {
+          if (
+            segIndex > 0 &&
+            segIndex < parts.length - 1 &&
+            TITLE_MINOR_WORDS.has(segment.toLowerCase())
+          ) {
+            return segment.toLowerCase();
+          }
+          return titleCaseSegment(segment);
+        })
+        .join("-");
+    })
+    .join(" ");
 }

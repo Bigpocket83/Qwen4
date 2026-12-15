@@ -105,9 +105,10 @@ test("a refresh is as cheap as the automatic title, with its own prompt", async 
   const refresh = await buildTitleRefreshRequest(LOCAL, "User: hi");
   assert.equal(
     automatic?.messages?.[0]?.content,
-    "Write 1 concise chat title summarizing the conversation topic, not the user's exact wording. Use the assistant reply as context when provided. Rules: 2-6 words, no quotes, no punctuation, do not echo input. Write the title in the same language as the conversation. Output title only.",
+    "Write 1 concise chat title summarizing the conversation topic, not the user's exact wording. Use the assistant reply as context when provided. Rules: 2-6 words, no quotes, no punctuation, do not echo input. For English titles, use Title Case. Write the title in the same language as the conversation. Output title only.",
   );
   assert.match(String(refresh?.messages?.[0]?.content), /latest messages/);
+  assert.match(String(refresh?.messages?.[0]?.content), /For English titles, use Title Case/);
   assert.deepEqual(
     { ...refresh, messages: undefined },
     { ...automatic, messages: undefined },
@@ -289,7 +290,7 @@ const DRIFTED: MessageRecord[] = [
 ];
 
 test("without a model the title follows where the chat went, not where it started", () => {
-  assert.equal(heuristicChatTitle(DRIFTED), "Indemnification and limitation of liability clauses");
+  assert.equal(heuristicChatTitle(DRIFTED), "Indemnification and Limitation of Liability Clauses");
 });
 
 test("without a model a closing thanks or nudge does not become the title", () => {
@@ -299,7 +300,7 @@ test("without a model a closing thanks or nudge does not become the title", () =
       message(1, "assistant", text("## LoRA fine-tuning on one GPU\nUse **QLoRA** with 4-bit quantization.")),
       message(2, "user", text("thanks!")),
     ]),
-    "LoRA on a single GPU",
+    "LoRA on a Single GPU",
   );
   assert.equal(
     heuristicChatTitle([
@@ -307,7 +308,7 @@ test("without a model a closing thanks or nudge does not become the title", () =
       message(1, "assistant", text("Once upon a time, a dragon named Ember baked bread.")),
       message(2, "user", text("ok continue")),
     ]),
-    "Dragon who loves baking bread",
+    "Dragon Who Loves Baking Bread",
   );
 });
 
@@ -327,7 +328,7 @@ test("without a model a closing thanks in another language does not become the t
         message(1, "assistant", text("## LoRA fine-tuning on one GPU\nUse **QLoRA** with 4-bit quantization.")),
         message(2, "user", text(thanks)),
       ]),
-      "LoRA on a single GPU",
+      "LoRA on a Single GPU",
       thanks,
     );
   }
@@ -335,13 +336,13 @@ test("without a model a closing thanks in another language does not become the t
 
 test("without a model a newest message that is more than a thanks still names the chat", () => {
   for (const [last, title] of [
-    ["Mille Miglia race history and cars", "Mille Miglia race history and cars"],
-    ["Grazie mille restaurant reviews", "Grazie mille restaurant reviews"],
-    ["Dank memes generator in Python", "Dank memes generator in Python"],
+    ["Mille Miglia race history and cars", "Mille Miglia Race History and Cars"],
+    ["Grazie mille restaurant reviews", "Grazie Mille Restaurant Reviews"],
+    ["Dank memes generator in Python", "Dank Memes Generator in Python"],
     ["बहुत अच्छा गाना लिखो", "बहुत अच्छा गाना लिखो"],
-    ["Dank memes", "Dank memes"],
+    ["Dank memes", "Dank Memes"],
     ["Docker? Docker!", "Docker"],
-    ["Kubernetes kubernetes", "Kubernetes kubernetes"],
+    ["Kubernetes kubernetes", "Kubernetes Kubernetes"],
     ["Gracias. ¿Y cómo exporto a GGUF?", "Exporto a GGUF"],
     ['Explain "merci beaucoup"', "Merci beaucoup"],
     ['How do I use "vielen Dank"?', "Vielen Dank"],
@@ -396,7 +397,7 @@ test("without a model reasoning and tool output never pick the title", () => {
         { type: "text", text: "Day one: **Kyoto temples** in autumn." },
       ] as unknown as MessageRecord["content"]),
     ]);
-  assert.equal(title, "Day trip to Kyoto in autumn");
+  assert.equal(title, "Day Trip to Kyoto in Autumn");
   assert.doesNotMatch(title ?? "", /database|migration/i);
 });
 
