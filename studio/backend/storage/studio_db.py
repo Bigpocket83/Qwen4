@@ -533,6 +533,9 @@ def _ensure_schema(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE chat_projects ADD COLUMN working_folder_identity TEXT")
     if "working_folder_stable_identity" not in chat_project_cols:
         conn.execute("ALTER TABLE chat_projects ADD COLUMN working_folder_stable_identity TEXT")
+    # Optional accent colour (validated #rrggbb) shown on the project row; null is neutral.
+    if "color" not in chat_project_cols:
+        conn.execute("ALTER TABLE chat_projects ADD COLUMN color TEXT")
     # Off by default: a chosen folder runs its tools on the host unless the owner opts back into the OS sandbox.
     if "sandbox_working_folder" not in chat_project_cols:
         conn.execute(
@@ -2540,6 +2543,7 @@ def _chat_project_from_row(row: sqlite3.Row) -> dict:
         "workingFolder": data.get("working_folder") or None,
         "workingFolderIdentity": identity or None,
         "workingFolderStableIdentity": stable_identity if anchor == identity else None,
+        "color": data.get("color") or None,
         "sandboxWorkingFolder": bool(data.get("sandbox_working_folder")),
         "archived": bool(data["archived"]),
         "createdAt": data["created_at"],
@@ -3020,9 +3024,14 @@ def _ensure_chat_history_revision_triggers(conn: sqlite3.Connection) -> None:
             "sandbox_working_folder",
             "created_at",
             "updated_at",
+            "color",
         )
     )
     for event, when in (("INSERT", ""), ("UPDATE", f"WHEN {project_changed}"), ("DELETE", "")):
+        # Recreate the UPDATE trigger so predicate changes (e.g. color) reach
+        # existing databases; CREATE IF NOT EXISTS alone would keep the old WHEN.
+        if event == "UPDATE":
+            conn.execute("DROP TRIGGER IF EXISTS chat_history_revision_project_update")
         conn.execute(
             f"""
             CREATE TRIGGER IF NOT EXISTS chat_history_revision_project_{event.lower()}
@@ -3872,15 +3881,16 @@ def upsert_chat_project(
         conn.execute(
             """
             INSERT INTO chat_projects
-                (id, name, instructions, mcp_server_ids, root_path, archived, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                (id, name, instructions, mcp_server_ids, root_path, archived, created_at, updated_at, color)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(id) DO UPDATE SET
                 name = excluded.name,
                 instructions = excluded.instructions,
                 root_path = COALESCE(chat_projects.root_path, excluded.root_path),
                 archived = excluded.archived,
                 created_at = excluded.created_at,
-                updated_at = excluded.updated_at
+                updated_at = excluded.updated_at,
+                color = excluded.color
             """,
             (
                 project["id"],
@@ -3891,6 +3901,11 @@ def upsert_chat_project(
                 1 if project.get("archived") else 0,
                 int(project["createdAt"]),
                 int(project["updatedAt"]),
+                # Omitted means "not my business" (external re-imports): keep the
+                # stored accent instead of nulling it (#23330 review).
+                (project.get("color") or None)
+                if "color" in project
+                else (existing.get("color") if existing else None),
             ),
         )
         if working_folder is not None:
@@ -3912,6 +3927,7 @@ def update_chat_project(id: str, patch: dict) -> Optional[dict]:
         "name": ("name", patch.get("name")),
         "instructions": ("instructions", patch.get("instructions")),
         "mcpServerIds": ("mcp_server_ids", json.dumps(patch.get("mcpServerIds"))),
+        "color": ("color", patch.get("color") or None),
         "archived": ("archived", 1 if patch.get("archived") else 0),
         "sandboxWorkingFolder": (
             "sandbox_working_folder",
