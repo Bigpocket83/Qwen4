@@ -36,6 +36,10 @@ import {
   useInterfaceScaleStore,
 } from "../stores/interface-scale-store";
 import {
+  applyRemoteOverrides,
+  useKeyboardShortcutsStore,
+} from "../stores/keyboard-shortcuts-store";
+import {
   addPending,
   clearSent,
   forcedFields,
@@ -158,6 +162,13 @@ function sections(): Record<keyof Pending, Section> {
       "globalSystemPrompt",
       useGlobalSystemPromptStore,
     ),
+    keyboardShortcuts: {
+      field: "keyboardShortcuts",
+      fallback: {},
+      read: () => useKeyboardShortcutsStore.getState().overrides,
+      apply: (remote) => applyRemoteOverrides(remote),
+      subscribe: useKeyboardShortcutsStore.subscribe,
+    },
   };
 }
 
@@ -196,6 +207,7 @@ export function startClientPreferencesSync(): () => void {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const touched = readPending();
   let edits = 0;
+  let accountShortcuts: Prefs = {};
   const touch = (section: keyof Pending, fields: PendingFields = true) => {
     touched[section] = addPending(touched[section], fields);
     edits++;
@@ -220,14 +232,41 @@ export function startClientPreferencesSync(): () => void {
             edited.map((section) => [section, touched[section] as PendingFields]),
           );
           if (edited.length === 0 || switched()) return;
-          await saveClientPreferences(
-            Object.fromEntries(
-              edited.map((section) => [
-                all[section].field,
-                pendingValue(all[section].read(), masks[section]),
-              ]),
-            ),
+          const values = Object.fromEntries(
+            edited.map((section) => {
+              const current = all[section].read();
+              const fields = masks[section];
+              let value = pendingValue(current, fields);
+              if (
+                section === "keyboardShortcuts" &&
+                isPrefs(current) &&
+                isPrefs(value)
+              ) {
+                // A reset deletes the key locally and the account merge cannot delete,
+                // so pending keys now absent are sent as null tombstones.
+                const absent =
+                  fields === true
+                    ? Object.keys(accountShortcuts).filter(
+                        (key) => accountShortcuts[key] != null && !(key in current),
+                      )
+                    : fields.filter((key) => !(key in current));
+                if (absent.length > 0) {
+                  value = {
+                    ...value,
+                    ...Object.fromEntries(absent.map((key) => [key, null])),
+                  };
+                }
+              }
+              return [all[section].field, value];
+            }),
           );
+          await saveClientPreferences(values);
+          if (isPrefs(values.keyboardShortcuts)) {
+            accountShortcuts = {
+              ...accountShortcuts,
+              ...values.keyboardShortcuts,
+            };
+          }
           if (edits === sent && !switched()) {
             for (const section of edited) touched[section] = false;
             clearSent(masks);
@@ -264,6 +303,9 @@ export function startClientPreferencesSync(): () => void {
       const shared = readPending();
       for (const section of PENDING_SECTIONS) {
         const value = remote[all[section].field];
+        if (section === "keyboardShortcuts" && isPrefs(value)) {
+          accountShortcuts = value;
+        }
         const pending = shared[section]
           ? addPending(touched[section], shared[section])
           : touched[section];
